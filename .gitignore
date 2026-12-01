@@ -6,3 +6,4 @@ data/raw/
 data/chroma/
 data/dataset.json
 .pytest_cache/
+.DS_Store
