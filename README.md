@@ -76,7 +76,7 @@ Takeaways:
 
 Caveats: both eval sets are small and hand-written, so treat these numbers as a sanity check rather than a benchmark. The end-to-end check looks for expected keywords in the answer; it doesn't grade full correctness.
 
-`pytest` runs 64 unit tests for the type chart, name matching, routing, strategy engine, comparisons, evolutions and filters.
+`pytest` runs 70 unit tests for the type chart, ability-based immunities, name matching, routing, strategy engine, comparisons, evolutions and filters.
 
 ## Quick start
 
