@@ -36,3 +36,15 @@ def test_ability_with_several_modifiers():
 
 def test_no_modifiers_for_ordinary_ability():
     assert ability_mods([ab("blaze")]) == {}
+
+
+def test_type_list_has_all_18_types_once():
+    from pokedex_rag.typechart import TYPES
+    assert len(TYPES) == 18
+    assert len(set(TYPES)) == 18
+
+
+def test_ability_modifiers_only_use_known_types():
+    from pokedex_rag.typechart import ABILITY_MODS, TYPES
+    for ability, mods in ABILITY_MODS.items():
+        assert set(mods) <= set(TYPES), ability
