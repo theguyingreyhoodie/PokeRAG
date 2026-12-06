@@ -76,7 +76,7 @@ Takeaways:
 
 Caveats: both eval sets are small and hand-written, so treat these numbers as a sanity check rather than a benchmark. The end-to-end check looks for expected keywords in the answer; it doesn't grade full correctness.
 
-`pytest` runs 70 unit tests for the type chart, ability-based immunities, name matching, routing, strategy engine, comparisons, evolutions and filters.
+`pytest` runs 83 unit tests for the type chart, ability-based immunities, settings, name matching, routing, strategy engine, comparisons, evolutions and filters. `tests/test_typechart.py` and `tests/test_config.py` run without building the dataset, so `pytest tests/test_typechart.py tests/test_config.py` works on a fresh clone.
 
 ## Quick start
 
