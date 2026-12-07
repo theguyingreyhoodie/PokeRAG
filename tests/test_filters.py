@@ -43,3 +43,16 @@ def test_plain_comparisons_unchanged(text, cond):
 
 def test_no_numbers_no_conditions():
     assert numeric("fastest water types") == []
+
+
+@pytest.mark.parametrize("text,cond", [
+    ("Pokemon under 150 cm", ("height_m", "<", 1.5)),
+    ("Pokemon over 100 kilogram", ("weight_kg", ">", 100)),
+    ("Pokemon under 1 meter", ("height_m", "<", 1)),
+    ("Pokemon under 2 metre", ("height_m", "<", 2)),
+    ("Pokemon taller than 6 inches", ("height_m", ">", 0.15)),
+    ("Pokemon lighter than 1 pound", ("weight_kg", "<", 0.45)),
+    ("Pokemon under 50kg", ("weight_kg", "<", 50)),
+])
+def test_unit_spellings(text, cond):
+    assert numeric(text) == [cond]

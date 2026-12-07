@@ -47,10 +47,15 @@ GT = {"over": ">", "above": ">", "more than": ">", "greater than": ">", "heavier
       "at least": ">=", "no less than": ">=", "not less than": ">=", "no lighter than": ">=", "no shorter than": ">="}
 # CMP lists longer phrases first, and "no more than" starts before "more than", so negated forms win.
 CMP = "|".join(map(re.escape, sorted({**LT, **GT}, key=len, reverse=True)))
-UNITS = {"kg": ("weight_kg", 1), "kgs": ("weight_kg", 1), "kilos": ("weight_kg", 1), "kilograms": ("weight_kg", 1),
-         "lb": ("weight_kg", 0.45359237), "lbs": ("weight_kg", 0.45359237), "pounds": ("weight_kg", 0.45359237),
-         "m": ("height_m", 1), "meters": ("height_m", 1), "metres": ("height_m", 1),
-         "ft": ("height_m", 0.3048), "feet": ("height_m", 0.3048), "foot": ("height_m", 0.3048)}
+UNITS = {"kg": ("weight_kg", 1), "kgs": ("weight_kg", 1), "kilo": ("weight_kg", 1), "kilos": ("weight_kg", 1),
+         "kilogram": ("weight_kg", 1), "kilograms": ("weight_kg", 1),
+         "lb": ("weight_kg", 0.45359237), "lbs": ("weight_kg", 0.45359237), "pound": ("weight_kg", 0.45359237),
+         "pounds": ("weight_kg", 0.45359237),
+         "m": ("height_m", 1), "meter": ("height_m", 1), "meters": ("height_m", 1), "metre": ("height_m", 1),
+         "metres": ("height_m", 1), "cm": ("height_m", 0.01), "centimeters": ("height_m", 0.01),
+         "centimetres": ("height_m", 0.01),
+         "ft": ("height_m", 0.3048), "feet": ("height_m", 0.3048), "foot": ("height_m", 0.3048),
+         "inch": ("height_m", 0.0254), "inches": ("height_m", 0.0254)}
 SIZE = re.compile(rf"\b({CMP})\s+(\d+(?:\.\d+)?)\s*({'|'.join(sorted(UNITS, key=len, reverse=True))})\b")
 STAT_WORDS = {"special attack": "spa", "sp atk": "spa", "spatk": "spa", "spa": "spa",
               "special defense": "spd", "special defence": "spd", "sp def": "spd", "spdef": "spd",
