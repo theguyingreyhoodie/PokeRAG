@@ -41,9 +41,11 @@ COUNTER_TAIL = re.compile(COUNTER.pattern + r"(?: to| for)?$")
 # Filters: "which Pokémon learn X", "with Intimidate", "under 50 kg", "Speed over 100".
 LEARN = re.compile(r"\b(learn|learns|learning|learned|learnt|know|knows|get|gets|use|uses|has|have|with)\b")
 HAS = re.compile(r"\b(with|has|have|having|get|gets|got)\b")
-LT = {"under": "<", "below": "<", "less than": "<", "lighter than": "<", "shorter than": "<", "at most": "<="}
+LT = {"under": "<", "below": "<", "less than": "<", "fewer than": "<", "lighter than": "<", "shorter than": "<",
+      "at most": "<=", "no more than": "<=", "not more than": "<=", "no heavier than": "<=", "no taller than": "<="}
 GT = {"over": ">", "above": ">", "more than": ">", "greater than": ">", "heavier than": ">", "taller than": ">",
-      "at least": ">="}
+      "at least": ">=", "no less than": ">=", "not less than": ">=", "no lighter than": ">=", "no shorter than": ">="}
+# CMP lists longer phrases first, and "no more than" starts before "more than", so negated forms win.
 CMP = "|".join(map(re.escape, sorted({**LT, **GT}, key=len, reverse=True)))
 UNITS = {"kg": ("weight_kg", 1), "kgs": ("weight_kg", 1), "kilos": ("weight_kg", 1), "kilograms": ("weight_kg", 1),
          "lb": ("weight_kg", 0.45359237), "lbs": ("weight_kg", 0.45359237), "pounds": ("weight_kg", 0.45359237),
