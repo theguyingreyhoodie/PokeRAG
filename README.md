@@ -43,7 +43,7 @@ flowchart LR
     L --> A[Answer with citations]
 ```
 
-**1. Query routing (`router.py`).** Fast rule-based parsing finds Pokémon names (including "Alolan Ninetales", "Mega Charizard X", "Wash Rotom", typos in the team builder), types, regions or generations, stat words ("fastest", "bulkiest"), evolution items ("Moon Stone", "King's Rock"), filter conditions ("learns Earthquake", "with Levitate", "under 50 kg", "Speed over 100") and the intent (lookup, ranking, filter, team, counter, compare or evolution). Rules are used instead of an extra LLM call so routing is instant, free and behaves the same with a 3B local model as with a large hosted one.
+**1. Query routing (`router.py`).** Fast rule-based parsing finds Pokémon names (including "Alolan Ninetales", "Mega Charizard X", "Wash Rotom", typos in the team builder), types, regions or generations, stat words ("fastest", "bulkiest"), evolution items ("Moon Stone", "King's Rock"), filter conditions ("learns Earthquake", "with Levitate", "under 50 kg", "no more than 150 cm", "Speed over 100") and the intent (lookup, ranking, filter, team, counter, compare or evolution). Rules are used instead of an extra LLM call so routing is instant, free and behaves the same with a 3B local model as with a large hosted one.
 
 **2. Don't let the LLM do math.** Team analysis and counters are computed in plain Python (`strategy.py`): the full 18-type chart, STAB, the strongest sensible move of each type a Pokémon can learn, speed and bulk, and abilities that grant immunities (Levitate, Flash Fire, Water Absorb, ...) when the Pokémon is guaranteed to have them. The LLM receives these results as an `ANALYSIS` block and explains them. Small models are bad at multiplying type matchups; this keeps recommendations correct and reproducible.
 
@@ -76,7 +76,7 @@ Takeaways:
 
 Caveats: both eval sets are small and hand-written, so treat these numbers as a sanity check rather than a benchmark. The end-to-end check looks for expected keywords in the answer; it doesn't grade full correctness.
 
-`pytest` runs 99 unit tests for the type chart, ability-based immunities, settings, name normalisation, BM25 ranking, name matching, routing, strategy engine, comparisons, evolutions and filters. `tests/test_typechart.py`, `test_config.py`, `test_names.py` and `test_bm25.py` run without building the dataset, so they work on a fresh clone once requirements are installed.
+`pytest` runs 118 unit tests for the type chart, ability-based immunities, settings, name normalisation, BM25 ranking, name matching, routing, strategy engine, comparisons, evolutions and filters. `tests/test_typechart.py`, `test_config.py`, `test_names.py`, `test_bm25.py` and `test_filters.py` run without building the dataset, so they work on a fresh clone once requirements are installed.
 
 ## Quick start
 
