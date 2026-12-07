@@ -33,7 +33,8 @@ class BM25:
         self.meta = [d[2] for d in docs]
         self.tf = [Counter(tokenize(d[1])) for d in docs]
         self.len = [sum(tf.values()) for tf in self.tf]
-        self.avg = sum(self.len) / len(self.len)
+        # `or 1` keeps an empty corpus (or one with only stopwords) from dividing by zero.
+        self.avg = (sum(self.len) / len(self.len) if self.len else 0) or 1
         df = Counter(t for tf in self.tf for t in tf)
         n = len(docs)
         self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
