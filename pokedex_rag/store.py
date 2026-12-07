@@ -21,8 +21,9 @@ NAME_STOPLIST = {"counter", "struggle", "rest", "protect", "swift", "charge", "s
 
 def norm(text):
     """Lowercase, strip accents/punctuation, turn hyphens into spaces: 'Farfetch’d' -> 'farfetchd'."""
-    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    text = text.lower().replace("♀", " f").replace("♂", " m")
+    # Gender symbols first: the ASCII step below would drop them ('Nidoran♀' must not become 'nidoran').
+    text = text.replace("♀", " f").replace("♂", " m")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     text = re.sub(r"[.'’:]", "", text)
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return text.strip()
