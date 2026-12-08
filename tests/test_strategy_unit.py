@@ -51,3 +51,34 @@ def test_speed_comparison_wording():
     fast, slow = fighter("Fast", ["water"], spe=100), fighter("Slow", ["fire"], spe=50)
     assert "outspeeds it" in matchup(TinyDex, fast, slow)["reason"]
     assert "slower than it" in matchup(TinyDex, slow, fast)["reason"]
+
+
+def test_offense_adds_stab_bonus():
+    # Water STAB on Fire: 2x effectiveness * 1.5 STAB.
+    mult, move, mtype, eff = offense(TinyDex, fighter("A", ["water"], best_moves={"water": "surf"}), fighter("B", ["fire"]))
+    assert (mult, move, mtype, eff) == (3.0, "surf", "water", 2.0)
+
+
+def test_offense_prefers_super_effective_coverage_over_resisted_stab():
+    attacker = fighter("A", ["fire"], best_moves={"fire": "flamethrower", "ground": "earthquake"})
+    mult, move, mtype, _ = offense(TinyDex, attacker, fighter("B", ["water"]))
+    # Resisted Fire STAB is 0.5 * 1.5 = 0.75; neutral Ground coverage is 1.0, so coverage wins.
+    assert (mult, move, mtype) == (1.0, "earthquake", "ground")
+
+
+def test_offense_falls_back_to_own_types_without_moves():
+    mult, move, mtype, _ = offense(TinyDex, fighter("A", ["grass"]), fighter("B", ["ground"]))
+    assert (mult, move, mtype) == (3.0, None, "grass")
+
+
+def test_threat_weights_coverage_at_two_thirds():
+    attacker = fighter("A", ["fire"], best_moves={"fire": "flamethrower", "water": "hydro-pump"})
+    weighted, stab, stab_t, cov, cov_m = threat(TinyDex, attacker, fighter("B", ["ground"]))
+    assert (stab, stab_t, cov, cov_m) == (1.0, "fire", 2.0, "hydro-pump")
+    assert weighted == 2.0 * 2 / 3
+
+
+def test_threat_uses_stab_when_it_is_stronger():
+    attacker = fighter("A", ["water"], best_moves={"water": "surf", "grass": "giga-drain"})
+    weighted, stab, *_ = threat(TinyDex, attacker, fighter("B", ["fire"]))
+    assert weighted == stab == 2.0
