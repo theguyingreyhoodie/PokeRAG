@@ -69,7 +69,7 @@ def matchup(dex, cand, opp):
         why.append(f"but is weak to its {stab_t.title()} STAB")
     if cov >= 2 and cov_m:
         why.append(f"watch out for {pretty(cov_m)} ({cov:g}x)")
-    why.append("outspeeds it" if faster else "slower than it")
+    why.append("outspeeds it" if faster else "speed tie" if s["spe"] == os_["spe"] else "slower than it")
     return {"score": round(score, 3), "hits_se": tm >= 2, "safe": thr <= 1, "reason": "; ".join(why)}
 
 
