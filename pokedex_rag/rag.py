@@ -17,10 +17,11 @@ Rules:
 
 
 def history_pokemon(history):
+    """Pokémon named in the most recent earlier user message that names any (for follow-ups like "what about its speed?")."""
     dex = get_pokedex()
     for msg in reversed(history or []):
-        if msg.get("role") == "user":
-            names = [n for n, _ in dex.find_in_text(msg.get("content", ""))]
+        if isinstance(msg, dict) and msg.get("role") == "user" and isinstance(msg.get("content"), str):
+            names = [n for n, _ in dex.find_in_text(msg["content"])]
             if names:
                 return names
     return None
