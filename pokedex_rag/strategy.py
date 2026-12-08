@@ -12,7 +12,9 @@ CRIPPLING_ABILITIES = {"truant", "slow-start", "defeatist"}
 
 
 def crippled(p):
-    return all(a["name"] in CRIPPLING_ABILITIES for a in p["abilities"])
+    """True only when every ability option is crippling. No ability data means not crippled."""
+    abilities = p.get("abilities") or []
+    return bool(abilities) and all(a["name"] in CRIPPLING_ABILITIES for a in abilities)
 
 
 def offense(dex, attacker, defender):
