@@ -23,3 +23,36 @@ def test_norm(text, expected):
 def test_gendered_nidoran_forms_stay_distinct():
     assert norm("Nidoran♀") != norm("Nidoran♂")
     assert norm("Nidoran♀") == norm("nidoran-f")
+
+
+# ---------- move/ability mentions ----------
+
+from pokedex_rag.store import mentioned_names, pretty  # noqa: E402
+
+TABLE = {
+    "earthquake": {"display": "Earthquake"},
+    "u-turn": {"display": "U-turn"},
+    "counter": {"display": "Counter"},     # everyday word, on the stoplist
+    "ice": {"display": "Ice"},             # too short to count as a mention
+}
+
+
+def mentions(text):
+    return mentioned_names(TABLE, f" {norm(text)} ")
+
+
+def test_finds_named_moves():
+    assert mentions("Which Pokémon learn Earthquake and U-turn?") == ["earthquake", "u-turn"]
+
+
+def test_stoplist_and_short_names_ignored():
+    assert mentions("how do I counter ice types") == []
+
+
+def test_partial_words_do_not_match():
+    assert mentions("earthquakes are scary") == []
+
+
+def test_pretty():
+    assert pretty("u-turn") == "U Turn"
+    assert pretty("charizard-mega-x") == "Charizard Mega X"
