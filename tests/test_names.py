@@ -33,7 +33,7 @@ TABLE = {
     "earthquake": {"display": "Earthquake"},
     "u-turn": {"display": "U-turn"},
     "counter": {"display": "Counter"},     # everyday word, on the stoplist
-    "ice": {"display": "Ice"},             # too short to count as a mention
+    "go": {"display": "Go"},               # two letters: too short to count as a mention
 }
 
 
@@ -46,7 +46,7 @@ def test_finds_named_moves():
 
 
 def test_stoplist_and_short_names_ignored():
-    assert mentions("how do I counter ice types") == []
+    assert mentions("go and counter it") == []
 
 
 def test_partial_words_do_not_match():
