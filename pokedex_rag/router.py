@@ -150,6 +150,14 @@ GEN_BEFORE = re.compile(rf"\b(\d)(?:st|nd|rd|th) (?:gen|generation)\b"         #
                         rf"|\b({'|'.join(GEN_NUMBER_WORDS)}) (?:gen|generation)\b")  # "fourth generation"
 
 
+def mentioned_region(low):
+    """First region named in normalized text, including adjectives: "Alolan", "Paldean", "Galarian", "Kalosian"."""
+    for r in REGIONS:
+        if re.search(rf"\b{r}(n|an|ian)?\b", low):
+            return r
+    return None
+
+
 def gen_number(token):
     if token.isdigit():
         return int(token)
@@ -173,10 +181,7 @@ def parse(dex, text, history_pokemon=None):
     q.pokemon = list(dict.fromkeys(n for n, _ in found))
 
     q.types = [t for t in TYPES if re.search(rf"\b{t}\b", low)]
-    for r in REGIONS:
-        if re.search(rf"\b{r}(n|an)?\b", low):
-            q.region = r
-            break
+    q.region = mentioned_region(low)
     if not q.region:
         q.region = gen_region(low)
 

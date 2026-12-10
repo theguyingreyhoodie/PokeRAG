@@ -29,3 +29,25 @@ def test_generation_phrases(text, expected):
 @pytest.mark.parametrize("text", ["fastest pokemon", "gen 0", "my 4th pokemon", "the first one"])
 def test_no_generation(text):
     assert region(text) is None
+
+
+# ---------- regions ----------
+
+from pokedex_rag.router import mentioned_region  # noqa: E402
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("best Kanto starters", "kanto"),
+    ("Alolan forms", "alola"),
+    ("Paldean water types", "paldea"),
+    ("Hisuian Pokemon", "hisui"),
+    ("Galarian forms", "galar"),
+    ("Kalosian dragons", "kalos"),
+    ("Unovan legendaries", "unova"),
+])
+def test_region_words(text, expected):
+    assert mentioned_region(f" {norm(text)} ") == expected
+
+
+def test_no_region():
+    assert mentioned_region(" fastest water types ") is None
