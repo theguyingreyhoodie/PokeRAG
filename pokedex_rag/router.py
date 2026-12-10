@@ -141,6 +141,31 @@ def parse_filters(dex, q, text, low):
     return bool(q.move or q.ability or q.numeric)
 
 
+GEN_NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+                    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
+                    "eighth": 8, "ninth": 9}
+GEN_TOKEN = r"(\d|i{1,3}|iv|v|vi{0,3}|ix|" + "|".join(GEN_NUMBER_WORDS) + r")"
+GEN_AFTER = re.compile(rf"\b(?:gen|generation) ?{GEN_TOKEN}\b")              # "gen 4", "gen iv", "generation four"
+GEN_BEFORE = re.compile(rf"\b(\d)(?:st|nd|rd|th) (?:gen|generation)\b"         # "4th gen"
+                        rf"|\b({'|'.join(GEN_NUMBER_WORDS)}) (?:gen|generation)\b")  # "fourth generation"
+
+
+def gen_number(token):
+    if token.isdigit():
+        return int(token)
+    return GEN_WORDS.get(token) or GEN_NUMBER_WORDS.get(token)
+
+
+def gen_region(low):
+    """Region for a generation mentioned in normalized text, e.g. "gen 4" / "4th gen" / "generation four" -> "sinnoh"."""
+    m = GEN_AFTER.search(low)
+    token = m.group(1) if m else None
+    if token is None:
+        m = GEN_BEFORE.search(low)
+        token = (m.group(1) or m.group(2)) if m else None
+    return GEN_REGION.get(gen_number(token)) if token else None
+
+
 def parse(dex, text, history_pokemon=None):
     q = Query(text=text)
     low = " " + norm(text) + " "
@@ -153,10 +178,7 @@ def parse(dex, text, history_pokemon=None):
             q.region = r
             break
     if not q.region:
-        m = re.search(r"\b(?:gen|generation) ?(\d|i{1,3}|iv|v|vi{0,3}|ix)\b", low)
-        if m:
-            g = m.group(1)
-            q.region = GEN_REGION.get(int(g) if g.isdigit() else GEN_WORDS.get(g, 0))
+        q.region = gen_region(low)
 
     legend_no = re.search(r"\b(no|non|without|exclude|excluding|not) ?(legend|legendaries|legendary|ubers?)", low)
     q.allow_legendary = bool(re.search(r"\b(legend|legendary|legendaries|ubers?|mythical)\b", low)) and not legend_no

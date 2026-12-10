@@ -1,0 +1,31 @@
+"""Tests for reading a generation out of a question. These need no built dataset."""
+
+import pytest
+
+from pokedex_rag.router import gen_region
+from pokedex_rag.store import norm
+
+
+def region(text):
+    return gen_region(f" {norm(text)} ")
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("best gen 4 pokemon", "sinnoh"),
+    ("gen4 starters", "sinnoh"),
+    ("Generation IV water types", "sinnoh"),
+    ("gen ix legendaries", "paldea"),
+    ("generation 1 fire types", "kanto"),
+    ("4th gen pokemon", "sinnoh"),
+    ("2nd generation", "johto"),
+    ("fifth generation dragons", "unova"),
+    ("generation four", "sinnoh"),
+    ("gen nine", "paldea"),
+])
+def test_generation_phrases(text, expected):
+    assert region(text) == expected
+
+
+@pytest.mark.parametrize("text", ["fastest pokemon", "gen 0", "my 4th pokemon", "the first one"])
+def test_no_generation(text):
+    assert region(text) is None
