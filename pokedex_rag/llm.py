@@ -32,6 +32,8 @@ def stream_ollama(system, messages):
                         yield text
     except httpx.ConnectError as e:
         raise LLMError(f"Can't reach Ollama at {config.OLLAMA_URL}. Is it running? (`brew services start ollama`)") from e
+    except httpx.TimeoutException as e:
+        raise LLMError("Ollama took too long to respond. The model may still be loading; try again in a moment.") from e
 
 
 def stream_openai(system, messages):
@@ -40,16 +42,21 @@ def stream_openai(system, messages):
     body = {"model": config.OPENAI_MODEL, "stream": True, "temperature": 0.2,
             "messages": [{"role": "system", "content": system}] + messages}
     headers = {"Authorization": f"Bearer {config.OPENAI_API_KEY}"}
-    with httpx.stream("POST", f"{config.OPENAI_BASE_URL}/chat/completions", json=body,
-                      headers=headers, timeout=120) as r:
-        if r.status_code != 200:
-            raise LLMError(f"LLM API returned {r.status_code}: {r.read().decode()[:200]}")
-        for line in r.iter_lines():
-            if not line.startswith("data: ") or line == "data: [DONE]":
-                continue
-            delta = json.loads(line[6:])["choices"][0].get("delta", {})
-            if text := delta.get("content"):
-                yield text
+    try:
+        with httpx.stream("POST", f"{config.OPENAI_BASE_URL}/chat/completions", json=body,
+                          headers=headers, timeout=120) as r:
+            if r.status_code != 200:
+                raise LLMError(f"LLM API returned {r.status_code}: {r.read().decode()[:200]}")
+            for line in r.iter_lines():
+                if not line.startswith("data: ") or line == "data: [DONE]":
+                    continue
+                choices = json.loads(line[6:]).get("choices") or [{}]
+                if text := choices[0].get("delta", {}).get("content"):
+                    yield text
+    except httpx.ConnectError as e:
+        raise LLMError(f"Can't reach the LLM API at {config.OPENAI_BASE_URL}.") from e
+    except httpx.TimeoutException as e:
+        raise LLMError("The LLM API took too long to respond; try again shortly.") from e
 
 
 def stream_anthropic(system, messages):
