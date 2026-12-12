@@ -76,7 +76,7 @@ Takeaways:
 
 Caveats: both eval sets are small and hand-written, so treat these numbers as a sanity check rather than a benchmark. The end-to-end check looks for expected keywords in the answer; it doesn't grade full correctness.
 
-`pytest` runs 171 unit tests for the type chart, ability-based immunities, settings, name normalisation, BM25 ranking, numeric filters, regions and generations, intent keywords, battle math (STAB, coverage, speed), chat history, name matching, routing, strategy engine, comparisons, evolutions and filters. Every file except `tests/test_core.py` runs without building the dataset, so `pytest --ignore=tests/test_core.py` works on a fresh clone once requirements are installed.
+`pytest` runs 171 unit tests for the type chart, ability-based immunities, settings, name normalisation, BM25 ranking, numeric filters, regions and generations, intent keywords, LLM backends, battle math (STAB, coverage, speed), chat history, name matching, routing, strategy engine, comparisons, evolutions and filters. Every file except `tests/test_core.py` runs without building the dataset, so `pytest --ignore=tests/test_core.py` works on a fresh clone once requirements are installed.
 
 ## Quick start
 
