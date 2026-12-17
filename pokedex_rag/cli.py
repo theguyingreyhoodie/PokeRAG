@@ -9,6 +9,8 @@
 import argparse
 import sys
 
+MAX_HISTORY = 8  # messages kept in chat mode
+
 
 def cmd_ingest(_):
     from .build import build
@@ -51,8 +53,14 @@ def cmd_chat(args):
             break
         if not q:
             break
-        text = "".join(print_answer(q, history, args.debug))
-        history += [{"role": "user", "content": q}, {"role": "assistant", "content": text}]
+        chunks = []
+        try:
+            for chunk in print_answer(q, history, args.debug):
+                chunks.append(chunk)
+        except KeyboardInterrupt:  # Ctrl-C stops this answer, not the whole chat
+            print("\n(stopped)")
+        history += [{"role": "user", "content": q}, {"role": "assistant", "content": "".join(chunks)}]
+        del history[:-MAX_HISTORY]  # the pipeline only reads the last few turns
 
 
 def cmd_serve(args):
@@ -60,7 +68,7 @@ def cmd_serve(args):
     uvicorn.run("pokedex_rag.server:app", host=args.host, port=args.port)
 
 
-def main():
+def parser():
     ap = argparse.ArgumentParser(prog="pokedex_rag")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("ingest").set_defaults(fn=cmd_ingest)
@@ -75,7 +83,11 @@ def main():
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     p.set_defaults(fn=cmd_serve)
-    args = ap.parse_args()
+    return ap
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
     args.fn(args)
 
 
