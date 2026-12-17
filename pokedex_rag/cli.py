@@ -2,7 +2,7 @@
 
     python -m pokedex_rag.cli ingest          # download PokéAPI data, build dataset + vector index
     python -m pokedex_rag.cli ask "question"  # one-off question (add --debug to see the context)
-    python -m pokedex_rag.cli chat            # interactive chat in the terminal
+    python -m pokedex_rag.cli chat            # interactive chat (Ctrl-C stops an answer)
     python -m pokedex_rag.cli serve           # web UI at http://localhost:8000
 """
 
