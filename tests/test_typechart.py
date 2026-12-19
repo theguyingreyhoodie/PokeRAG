@@ -88,3 +88,15 @@ def test_summarize_defense_groups_multipliers():
     assert summary["4x weak"] == ["fire"]
     assert summary["resists (0.5x)"] == ["electric", "ground"]  # in TYPES order
     assert "immune" not in summary
+
+
+def test_defensive_profile_covers_every_type():
+    from pokedex_rag.typechart import TYPES
+    prof = small_chart().defensive_profile(["grass"])
+    assert set(prof) == set(TYPES)
+    assert prof["fire"] == 2 and prof["ground"] == 0.5 and prof["normal"] == 1
+
+
+def test_defensive_profile_applies_ability_mods():
+    prof = small_chart().defensive_profile(["fire"], mods={"ground": (0, "levitate")})
+    assert prof["ground"] == 0
