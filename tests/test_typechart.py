@@ -100,3 +100,19 @@ def test_defensive_profile_covers_every_type():
 def test_defensive_profile_applies_ability_mods():
     prof = small_chart().defensive_profile(["fire"], mods={"ground": (0, "levitate")})
     assert prof["ground"] == 0
+
+
+def test_summarize_defense_reports_immunities_and_quarter_resists():
+    from pokedex_rag.typechart import TypeChart
+    chart = TypeChart({
+        "ground": {"double_damage_to": [], "half_damage_to": [], "no_damage_to": ["flying"]},
+        "grass": {"double_damage_to": [], "half_damage_to": ["fire", "flying"], "no_damage_to": []},
+    })
+    summary = chart.summarize_defense(["fire", "flying"])
+    assert summary["immune"] == ["ground"]
+    assert summary["resists (0.25x)"] == ["grass"]
+
+
+def test_summarize_defense_omits_empty_groups():
+    from pokedex_rag.typechart import TypeChart
+    assert TypeChart({}).summarize_defense(["normal"]) == {}
