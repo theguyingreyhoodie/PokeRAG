@@ -27,3 +27,20 @@ def test_non_positive_rejected(monkeypatch, raw):
     monkeypatch.setenv("POKERAG_TEST_INT", raw)
     with pytest.raises(ValueError, match="at least 1"):
         _positive_int_env("POKERAG_TEST_INT", 6)
+
+
+def test_top_k_default_is_positive():
+    from pokedex_rag.config import TOP_K
+    assert isinstance(TOP_K, int) and TOP_K >= 1
+
+
+def test_llm_provider_is_lowercased(monkeypatch):
+    import importlib
+
+    from pokedex_rag import config
+    monkeypatch.setenv("LLM_PROVIDER", "OpenAI")
+    try:
+        assert importlib.reload(config).LLM_PROVIDER == "openai"
+    finally:
+        monkeypatch.delenv("LLM_PROVIDER")
+        importlib.reload(config)
