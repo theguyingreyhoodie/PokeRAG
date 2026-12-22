@@ -51,3 +51,12 @@ def test_region_words(text, expected):
 
 def test_no_region():
     assert mentioned_region(" fastest water types ") is None
+
+
+def test_region_listed_first_wins():
+    # REGIONS order decides when a question names two regions.
+    assert mentioned_region(f" {norm('Kanto vs Johto starters')} ") == "kanto"
+
+
+def test_region_inside_another_word_is_ignored():
+    assert mentioned_region(" kantoese ") is None
