@@ -42,7 +42,8 @@ def resolve_all(names):
     dex = get_pokedex()
     out, unknown = [], []
     for n in names:
-        if not n.strip():
+        n = n.strip()
+        if not n:
             continue
         r = dex.resolve(n)
         (out if r else unknown).append(r or n)
@@ -69,8 +70,12 @@ def get_pokemon(name: str):
     key = dex.resolve(name)
     if not key:
         raise HTTPException(404, "Not found")
-    p = dex.pokemon[key]
-    return {k: v for k, v in p.items() if k != "moves"} | {"card": dex.card(key)}
+    return public_record(dex.pokemon[key]) | {"card": dex.card(key)}
+
+
+def public_record(p):
+    """A Pokémon record for the API: no full move list, and no internal caches such as `_mods`."""
+    return {k: v for k, v in p.items() if k != "moves" and not k.startswith("_")}
 
 
 @app.post("/api/ask")
