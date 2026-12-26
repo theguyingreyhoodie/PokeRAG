@@ -56,3 +56,11 @@ def test_no_numbers_no_conditions():
 ])
 def test_unit_spellings(text, cond):
     assert numeric(text) == [cond]
+
+
+def test_two_conditions_in_one_question():
+    assert numeric("Pokemon under 50 kg with speed over 100") == [("weight_kg", "<", 50), ("spe", ">", 100)]
+
+
+def test_decimal_sizes():
+    assert numeric("Pokemon under 1.5 m") == [("height_m", "<", 1.5)]
