@@ -33,3 +33,18 @@ def test_keyword_found(pattern, text):
 ])
 def test_keyword_absent(pattern, text):
     assert not pattern.search(low(text))
+
+
+@pytest.mark.parametrize("text", [
+    "Which Pokémon evolve by trading?",
+    "evolves when traded",
+])
+def test_trade_keyword(text):
+    from pokedex_rag.router import TRADE
+    assert TRADE.search(low(text))
+
+
+@pytest.mark.parametrize("text", ["evolves with high friendship", "evolves when happy"])
+def test_friendship_keyword(text):
+    from pokedex_rag.router import FRIENDSHIP
+    assert FRIENDSHIP.search(low(text))
