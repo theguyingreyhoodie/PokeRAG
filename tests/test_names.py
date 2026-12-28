@@ -56,3 +56,13 @@ def test_partial_words_do_not_match():
 def test_pretty():
     assert pretty("u-turn") == "U Turn"
     assert pretty("charizard-mega-x") == "Charizard Mega X"
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Porygon-Z", "porygon z"),
+    ("Mime Jr.", "mime jr"),
+    ("Sirfetch’d", "sirfetchd"),
+    ("Kommo-o", "kommo o"),
+])
+def test_norm_more_punctuated_names(text, expected):
+    assert norm(text) == expected
