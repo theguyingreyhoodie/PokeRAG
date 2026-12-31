@@ -42,3 +42,12 @@ def test_no_match_returns_empty():
 
 def test_empty_corpus_does_not_crash():
     assert BM25([]).search("garchomp") == []
+
+
+def test_rare_term_outranks_common_term():
+    # "gabite" appears once, "ground" three times, so a match on the rare word should rank first.
+    assert BM25(DOCS).search("ground gabite")[0] == ("pokemon", "garchomp")
+
+
+def test_search_is_case_insensitive():
+    assert BM25(DOCS).search("EARTHQUAKE") == BM25(DOCS).search("earthquake")
