@@ -70,3 +70,8 @@ def test_norm_more_punctuated_names(text, expected):
 
 def test_norm_empty_string():
     assert norm("") == ""
+
+
+def test_norm_is_idempotent():
+    for s in ["Nidoran♀", "Mr. Mime", "Flabébé"]:
+        assert norm(norm(s)) == norm(s)
