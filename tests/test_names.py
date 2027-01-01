@@ -66,3 +66,7 @@ def test_pretty():
 ])
 def test_norm_more_punctuated_names(text, expected):
     assert norm(text) == expected
+
+
+def test_norm_empty_string():
+    assert norm("") == ""
