@@ -48,7 +48,7 @@ class TypeChart:
     def eff(self, atk, def_types):
         m = 1.0
         for t in def_types:
-            m *= self.mult[atk][t]
+            m *= self.mult.get(atk, {}).get(t, 1.0)  # unknown types count as neutral, not a crash
         return m
 
     def eff_vs(self, atk, pokemon):

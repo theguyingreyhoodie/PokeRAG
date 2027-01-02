@@ -116,3 +116,11 @@ def test_summarize_defense_reports_immunities_and_quarter_resists():
 def test_summarize_defense_omits_empty_groups():
     from pokedex_rag.typechart import TypeChart
     assert TypeChart({}).summarize_defense(["normal"]) == {}
+
+
+def test_eff_with_unknown_type_is_neutral():
+    assert small_chart().eff("fire", ["unknowntype"]) == 1
+
+
+def test_eff_with_unknown_attacking_type_is_neutral():
+    assert small_chart().eff("unknowntype", ["grass"]) == 1
